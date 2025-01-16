@@ -1,0 +1,31 @@
+name: Changelog
+version: 1.0.0
+type: plugin
+slug: changelog
+description: This plugin generates a history (changelog) from GIT repositories.
+icon: code
+author:
+  name: Jan Giebels
+  email: info@giebels.biz
+  url: https://giebels.biz
+homepage: https://github.com/nerdyjan/grav-plugin-changelog/
+demo: 
+keywords: plugin, git, changelog, repository, history, version, release, commit, tag, branch
+bugs: https://github.com/nerdyjan/grav-plugin-changelog/issues
+license: MIT
+dependencies:
+    - { name: grav, version: '>=1.7.0' }
+
+form:
+  fields:
+    enabled:
+      type: toggle
+      label: PLUGIN_ADMIN.PLUGIN_STATUS
+      highlight: 1
+      default: 1
+      options:
+          1: PLUGIN_ADMIN.ENABLED
+          0: PLUGIN_ADMIN.DISABLED
+      validate:
+           type: bool
+
