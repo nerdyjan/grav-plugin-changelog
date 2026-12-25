@@ -1,5 +1,5 @@
 name: Changelog
-version: 1.0.0
+version: 1.0.1
 type: plugin
 slug: changelog
 description: This plugin generates a history (changelog) from GIT repositories.
@@ -13,6 +13,9 @@ demo:
 keywords: plugin, git, changelog, repository, history, version, release, commit, tag, branch
 bugs: https://github.com/nerdyjan/grav-plugin-changelog/issues
 license: MIT
+compatibility:
+    grav: ['1.7', '2.0']
+
 dependencies:
     - { name: grav, version: '>=1.7.0' }
 

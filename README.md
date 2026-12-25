@@ -28,7 +28,7 @@ You should now have all the plugin files under
 
 The `Changelog` plugin requires no extra configuration but some integration work. 
 
-You need to add the Twig funtion into your own pages somewhere you want the GIT history to be displayed.
+You need to add the Twig function into your own pages somewhere you want the GIT history to be displayed.
 
 ```twig
 ---
@@ -36,14 +36,26 @@ process:
     twig: true
 ---
 
-{{ changelog("https://<user>:<passwd>@github.com/nerdyjan/grav-plugin-changelog.git", "master")|raw }}
+{{ changelog("https://<user>:<passwd>@github.com/nerdyjan/grav-plugin-changelog.git", "master") }}
 ```
 
 1. Notice the `process:` declaration needed on every page where you use the `{{changelog()}}` twig function.
-2. As the plugin outputs raw HTML, the `|raw` suffix should be used if you want the content rendered.
-3. The branch (e.g. master) is optional where `master` is the default.
+2. The `|raw` suffix is not needed: the plugin escapes the commit messages and returns safe HTML. On Grav 2, remove it from existing pages (see below).
+3. The branch (e.g. master) is optional. Without it, the default branch of the repository is shown.
 
-> If you use credentials at your GIT repository URL, keep in mind that they are in clear text at the page source.
+If the repository cannot be reached, the last known history is shown. If there is none yet, the changelog stays empty. The reason is written to `logs/grav.log`, and the plugin tries again after five minutes.
+
+> If you use credentials in your GIT repository URL, use a token that can only read this one repository. The URL is stored in clear text in the page file and in the local copy of the repository below Grav's `cache` folder. Whenever Grav does not process the Twig code of a page (Twig switched off, or refused by the Grav 2 sandbox), visitors see the code **including the credentials**. A call in a theme template avoids that.
+
+## Grav 2 notes
+
+Grav 2 renders Twig in page content behind a site-wide gate: `security.twig_content.process_enabled` (ships enabled since Grav 2.0.19; set it to `false` to disable Twig in content across the site). The per-page `process: { twig: true }` front matter is a request flag subordinate to that gate, so the example above works out of the box on a default Grav 2 install — and with the gate open, content Twig renders site-wide even without the front matter.
+
+Grav 2 also sandboxes page-content Twig: a function that is not on the sandbox allow-list is refused, leaving a placeholder and a `logs/security.log` entry. This plugin registers its own `changelog` function with the sandbox policy via the `onBuildTwigSandboxPolicy` event (the same mechanism the core `form` and `login` plugins use), so the example above needs no extra configuration. On Grav 1.7 that event does not exist and the subscription is simply ignored.
+
+The sandbox also refuses the `|raw` filter in page content by default. Pages written for version 1.0.0 of this plugin that still use `{{ changelog(...)|raw }}` show the Twig code instead of the changelog, so remove `|raw` there. In theme templates it does no harm.
+
+> As with any Twig-in-content feature, only use it on pages whose authors you trust: `changelog()` clones whatever repository URL it is given.
 
 ## Styling
 
